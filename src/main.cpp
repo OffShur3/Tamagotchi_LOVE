@@ -725,9 +725,10 @@ void loop() {
             if (game && game->isPetDead() && !deathPopupDeclined) {
                 if (game->hasDeathTouchOccurred()) {
                     game->clearDeathTouch();
-                    Serial.println("[KERNEL] Toque en mascota fallecida detectado. Mostrando Popup de reinicio...");
+                    Serial.println("[KERNEL] Toque en mascota fallecida detectado. Mostrando Popup de relevo...");
                     currentState = STATE_POPUP_DEATH;
-                    UIManager::drawDeathPopup(gfx);
+                    bool hasOthers = game->hasOtherPetsInPlaza();
+                    UIManager::drawDeathPopup(gfx, hasOthers);
                     popupLaunchTime = millis();
                     break;
                 }
@@ -773,12 +774,14 @@ void loop() {
         case STATE_POPUP_DEATH: {
             int click = leerClickPopupDeath();
             if (click == 1) { 
-                Serial.println("[KERNEL] Reiniciando partida tras muerte...");
-                if (game) game->resetGame();
+                Serial.println("[KERNEL] Relevo de mascota confirmado. Procediendo...");
                 deathPopupDeclined = false;
                 currentState = STATE_GAMEPLAY;
+                if (game) {
+                    game->handlePetDeathResolution();
+                }
             } else if (click == 2) { 
-                Serial.println("[KERNEL] Reinicio cancelado. La mascota permanecerá muerta en esta sesión.");
+                Serial.println("[KERNEL] Despedida cancelada. La mascota permanecera en reposo.");
                 deathPopupDeclined = true; 
                 currentState = STATE_GAMEPLAY;
                 if (game) game->redraw();

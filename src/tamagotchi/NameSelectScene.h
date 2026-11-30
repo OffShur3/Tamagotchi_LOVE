@@ -10,10 +10,10 @@
 
 class NameSelectScene : public Scene {
 public:
-    using OnDoneCallback = std::function<void()>;
+    using OnDoneCallback = std::function<void(const String& newName)>;
 
-    NameSelectScene(OnDoneCallback callback = nullptr, const String& initialName = "") 
-        : onDone(callback), presetName(initialName) {}
+    NameSelectScene(OnDoneCallback callback = nullptr, const String& initialName = "", const String& sceneTitle = "¿QUIEN SOS?", bool isPlayerOwner = true) 
+        : onDone(callback), presetName(initialName), titleText(sceneTitle), isOwnerMode(isPlayerOwner) {}
 
     void setup(const String& initialName = "") {
         presetName = initialName;
@@ -115,10 +115,14 @@ public:
             if (typedName.length() >= 2) {
                 activeButton = 2;
                 feedbackTimer = 0.20f;
-                PlayerManager::getInstance().setOwnerName(typedName);
-                PlayerManager::getInstance().save();
-                Serial.printf("[ONBOARDING] Nombre guardado con exito: %s\n", typedName.c_str());
-                if (onDone) onDone();
+                if (isOwnerMode) {
+                    PlayerManager::getInstance().setOwnerName(typedName);
+                    PlayerManager::getInstance().save();
+                    Serial.printf("[ONBOARDING] Nombre de dueno guardado con exito: %s\n", typedName.c_str());
+                } else {
+                    Serial.printf("[TAMA-RENAME] Nombre de Tama confirmado: %s\n", typedName.c_str());
+                }
+                if (onDone) onDone(typedName);
             }
             return;
         }
@@ -132,6 +136,8 @@ private:
     OnDoneCallback onDone = nullptr;
     String presetName = "";
     String typedName = "";
+    String titleText = "¿QUIEN SOS?";
+    bool isOwnerMode = true;
     float targetIndex = 0.0f;
     float currentIndex = 0.0f;
     bool isDragging = false;
@@ -166,7 +172,7 @@ private:
             }
 
             // Título
-            TextUtil::drawWrappedText(ctx, 42, 12, "¿QUIEN SOS?", 0xFEE0, 100, 12, 255);
+            TextUtil::drawWrappedText(ctx, 20, 12, parent.titleText.c_str(), 0xFEE0, 132, 12, 255);
 
             // Visor superior de 8 letras
             int16_t boxX = 12;

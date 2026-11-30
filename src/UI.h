@@ -19,7 +19,7 @@ public:
     static int getUpdatePopupClick(uint16_t tx, uint16_t ty);
 
     // Popup de Defunción / Reinicio de Partida
-    static void drawDeathPopup(Arduino_GFX* gfx);
+    static void drawDeathPopup(Arduino_GFX* gfx, bool hasOtherPetsInPlaza = true);
     static int getDeathPopupClick(uint16_t tx, uint16_t ty);
 
     // Badge rojo de notificación táctil

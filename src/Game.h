@@ -52,6 +52,9 @@ public:
     void petJumpStage(PetStage s)  { pet.jumpToStage(s); }
     void petAccelerateAge()        { pet.accelerateAge(3600.0f); }
     void petFastForward(float h)   { pet.fastForwardHours(h); }
+    
+    bool hasOtherPetsInPlaza() const;
+    void handlePetDeathResolution();
 
     void stimulateBrain(int neuron, float val) {
         if (pet.getBrain()) pet.getBrain()->stimulateNeuron(neuron, val);
@@ -69,12 +72,19 @@ private:
     Renderer renderer;
     uint32_t lastFrameTime;
 
-    void openParkScene();
+    void openParkScene(bool animated = false);
 
     Pet pet;
     std::shared_ptr<PetScene> petScene = nullptr;
     std::shared_ptr<ParkScene> parkScene = nullptr;
     std::shared_ptr<NameSelectScene> nameSelectScene = nullptr;
+
+    // Motor de transición suave por deslizamiento horizontal (Zero-Lag)
+    bool isTransitioning = false;
+    float transitionProgress = 0.0f; // 0.0f a 1.0f
+    float transitionDuration = 0.32f; // ~320ms a 60 FPS
+    uint16_t* transitionBuffer = nullptr; // Buffer auxiliar en PSRAM (172x320)
+    void renderTransitionSlide();
 
     void handleInput();
 };

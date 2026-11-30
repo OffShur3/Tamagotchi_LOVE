@@ -728,7 +728,7 @@ bool Pet::load() {
     abandonmentPoopTriggered = doc["abanPoop"] | false;
 
     if (doc.containsKey("dna")) {
-        dnaSeed = doc["dna"];
+        dnaSeed = doc["dna"].as<uint32_t>();
     } else {
         dnaSeed = esp_random(); 
     }

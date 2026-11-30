@@ -190,9 +190,15 @@ private:
     int activePressedButton = -1;
     float buttonPressFeedbackTimer = 0.0f;
 
-    uint16_t prevPetTouchX = 0;
-    float accumulatedStroke = 0.0f;
+    // Gesto de Caricia Circular
+    float prevPetTouchAngle = -999.0f;
+    float accumulatedStrokeAngle = 0.0f;
     float petCooldownTimer = 0.0f;
+
+    // Gesto Swipe hacia la Plaza (derecha a izquierda)
+    uint16_t swipeStartX = 0;
+    uint16_t swipeStartY = 0;
+    bool isTrackingSwipe = false;
 
     bool deathTouchTriggered = false;
 

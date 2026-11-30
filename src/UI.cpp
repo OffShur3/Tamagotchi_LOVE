@@ -71,23 +71,35 @@ int UIManager::getUpdatePopupClick(uint16_t tx, uint16_t ty) {
     return 0;
 }
 
-void UIManager::drawDeathPopup(Arduino_GFX* gfx) {
+void UIManager::drawDeathPopup(Arduino_GFX* gfx, bool hasOtherPetsInPlaza) {
     gfx->fillRoundRect(14, 84, 148, 156, 12, MAT_BG); 
     gfx->fillRoundRect(10, 80, 152, 160, 12, TAMA_BROWN); 
     gfx->fillRoundRect(13, 83, 146, 154, 10, TAMA_UI_BG);
 
-    imprimirCentrado(gfx, "HA MUERTO", 95, 1, 0xF800); // Rojo
-    imprimirCentrado(gfx, "¿Reiniciar partida?", 110, 1, TAMA_BROWN);
+    imprimirCentrado(gfx, "HA PARTIDO", 95, 1, 0xF800); // Rojo
+    
+    if (hasOtherPetsInPlaza) {
+        imprimirCentrado(gfx, "Descansara en paz.", 108, 1, TAMA_BROWN);
+        imprimirCentrado(gfx, "Elige a tu sucesor:", 118, 1, TAMA_BROWN);
 
-    // Botón Sí / Reiniciar
-    gfx->fillRoundRect(22, 130, 128, 35, 8, TAMA_BROWN); 
-    gfx->fillRoundRect(24, 132, 124, 31, 6, COLOR_GREEN); 
-    imprimirCentrado(gfx, "Reiniciar", 142, 1, 0xFFFF);
+        // Botón Primario: Elegir de la Plaza
+        gfx->fillRoundRect(20, 132, 132, 34, 8, TAMA_BROWN); 
+        gfx->fillRoundRect(22, 134, 128, 30, 6, COLOR_GREEN); 
+        imprimirCentrado(gfx, "Elegir de Plaza", 144, 1, 0xFFFF);
+    } else {
+        imprimirCentrado(gfx, "No quedan mas Tamas", 108, 1, TAMA_BROWN);
+        imprimirCentrado(gfx, "en tu Plaza.", 118, 1, TAMA_BROWN);
 
-    // Botón No / Cancelar
-    gfx->fillRoundRect(22, 180, 128, 35, 8, TAMA_BROWN); 
-    gfx->fillRoundRect(24, 182, 124, 31, 6, MAT_OFFLINE); 
-    imprimirCentrado(gfx, "No", 192, 1, 0xFFFF);
+        // Botón Primario: Incubar nuevo
+        gfx->fillRoundRect(20, 132, 132, 34, 8, TAMA_BROWN); 
+        gfx->fillRoundRect(22, 134, 128, 30, 6, COLOR_GREEN); 
+        imprimirCentrado(gfx, "Incubar Huevo", 144, 1, 0xFFFF);
+    }
+
+    // Botón Secundario: Esperar / Despedirse
+    gfx->fillRoundRect(20, 178, 132, 34, 8, TAMA_BROWN); 
+    gfx->fillRoundRect(22, 180, 128, 30, 6, MAT_OFFLINE); 
+    imprimirCentrado(gfx, "Esperar un poco", 190, 1, 0xFFFF);
 }
 
 int UIManager::getDeathPopupClick(uint16_t tx, uint16_t ty) {

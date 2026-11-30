@@ -42,6 +42,13 @@ El Tamagotchi acompaña la vida real de una persona que trabaja, estudia y duerm
 
 ---
 
+### E. Regla de Defunción y Relevo desde la Plaza ("Permadeath & Succession")
+- Cuando una mascota fallece (enfermedad extrema o vejez), **no se reinicia ciegamente a huevo**.
+- Al confirmar el popup de defunción:
+  1. Su archivo individual en `/config/pets/<id>.json` se **elimina permanentemente**, liberando su ranura en la Plaza.
+  2. Si el jugador tiene **más mascotas en la Plaza**, se transiciona a `ParkScene` para que elija a su nuevo compañero activo.
+  3. **Solo si era el único Tama del sistema**, se incuba un huevo nuevo desde cero (`pet.reset()`).
+
 ## 2. Arquitectura Cognitiva (`IBrain` y Polimorfismo)
 
 1. **Prohibido `static_cast<Brain*>`**:

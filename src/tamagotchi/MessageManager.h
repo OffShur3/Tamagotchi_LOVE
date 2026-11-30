@@ -1,6 +1,7 @@
 // src/tamagotchi/MessageManager.h
 #pragma once
 #include <Arduino.h>
+#include <WiFi.h>
 #include <HTTPClient.h>
 #include <WiFiClientSecure.h>
 #include <SD_MMC.h>

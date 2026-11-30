@@ -543,8 +543,10 @@ void PetScene::onTouchReleased() {
         configHelpModal->onTouchReleased();
         return;
     }
-    accumulatedStroke = 0.0f;
-    prevPetTouchX = 0;
+    accumulatedStrokeAngle = 0.0f;
+    prevPetTouchAngle = -999.0f;
+    isTrackingSwipe = false;
+    swipeStartX = 0;
 }
 
 void PetScene::onTouch(uint16_t x, uint16_t y) {
@@ -580,8 +582,9 @@ void PetScene::onTouch(uint16_t x, uint16_t y) {
     if (x >= 139 && x <= 168 && y >= 26 && y <= 54) {
         if (configHelpModal) {
             configHelpModal->show("GUIA & AJUSTES");
-            accumulatedStroke = 0.0f;
-            prevPetTouchX = 0;
+            accumulatedStrokeAngle = 0.0f;
+            prevPetTouchAngle = -999.0f;
+            isTrackingSwipe = false;
             return;
         }
     }
@@ -637,8 +640,9 @@ void PetScene::onTouch(uint16_t x, uint16_t y) {
 
     // 8. Botones inferiores
     if (y >= 250) {
-        accumulatedStroke = 0.0f;
-        prevPetTouchX = 0;
+        accumulatedStrokeAngle = 0.0f;
+        prevPetTouchAngle = -999.0f;
+        isTrackingSwipe = false;
 
         if (x >= 5 && x <= 45 && btnFood) { 
             pet.feed(); 
@@ -673,31 +677,66 @@ void PetScene::onTouch(uint16_t x, uint16_t y) {
         bool touchLeftPoop   = (x >= 0 && x <= 50 && y >= 195 && y <= 245);
         if (touchRightPoops || touchLeftPoop) {
             pet.clean();
-            accumulatedStroke = 0.0f;
-            prevPetTouchX = 0;
+            accumulatedStrokeAngle = 0.0f;
+            prevPetTouchAngle = -999.0f;
+            isTrackingSwipe = false;
             return;
         }
     }
 
-    // 10. Caricias sobre la mascota
-    if (x >= 45 && x <= 125 && y >= 110 && y <= 195) {
-        if (prevPetTouchX > 0) {
-            int16_t dx = abs((int16_t)x - (int16_t)prevPetTouchX);
-            if (dx > 3 && dx < 30) { 
-                accumulatedStroke += dx;
+    // 10. Gesto Swipe hacia la Plaza: Inicia a la derecha (> 115) y se arrastra a la izquierda (< 86)
+    if (!isTrackingSwipe && x >= 115 && y >= 60 && y <= 240) {
+        isTrackingSwipe = true;
+        swipeStartX = x;
+        swipeStartY = y;
+    } else if (isTrackingSwipe) {
+        // Si arrastró horizontalmente hacia la izquierda pasando la mitad de la pantalla
+        if (x < 85 && (swipeStartX - x) >= 45 && abs((int16_t)y - (int16_t)swipeStartY) < 65) {
+            isTrackingSwipe = false;
+            swipeStartX = 0;
+            accumulatedStrokeAngle = 0.0f;
+            prevPetTouchAngle = -999.0f;
+            Serial.println("[GESTURE] Swipe izquierda detectado: Abriendo la Plaza...");
+            if (onOpenPlaza) {
+                onOpenPlaza();
+                return;
             }
         }
-        prevPetTouchX = x;
+    }
 
-        if (accumulatedStroke >= 65.0f && petCooldownTimer <= 0.0f) {
+    // 11. Caricias sobre la mascota: Detección de giro en Círculo
+    // Centro del sprite: X=86, Y=160
+    float cdx = (float)x - 86.0f;
+    float cdy = (float)y - 160.0f;
+    float distToCenter = sqrtf(cdx * cdx + cdy * cdy);
+
+    // Radio de mimo: entre 10 y 48 píxeles alrededor del centro del cuerpo
+    if (distToCenter >= 10.0f && distToCenter <= 48.0f) {
+        float currentAngle = atan2f(cdy, cdx); // Ángulo en radianes [-PI, PI]
+
+        if (prevPetTouchAngle > -900.0f) {
+            float dAngle = currentAngle - prevPetTouchAngle;
+            // Normalizar salto en el límite -PI / +PI
+            while (dAngle > 3.14159f)  dAngle -= 6.28318f;
+            while (dAngle < -3.14159f) dAngle += 6.28318f;
+
+            // Filtro de ruido: movimientos angulares creíbles
+            if (fabsf(dAngle) > 0.06f && fabsf(dAngle) < 1.20f) {
+                accumulatedStrokeAngle += fabsf(dAngle);
+            }
+        }
+        prevPetTouchAngle = currentAngle;
+
+        // Requiere aproximadamente 1 vuelta circular (~5.5 radianes ≈ 315°)
+        if (accumulatedStrokeAngle >= 5.5f && petCooldownTimer <= 0.0f) {
             pet.pet();
-            accumulatedStroke = 0.0f;
-            prevPetTouchX = 0;
-            petCooldownTimer = 1.5f;
-            Serial.println("[TOUCH] Gesto de caricia completado!");
+            accumulatedStrokeAngle = 0.0f;
+            prevPetTouchAngle = -999.0f;
+            petCooldownTimer = 1.4f;
+            Serial.println("[TOUCH] ¡Caricia circular completada con exito!");
         }
     } else {
-        accumulatedStroke = 0.0f;
-        prevPetTouchX = 0;
+        accumulatedStrokeAngle = 0.0f;
+        prevPetTouchAngle = -999.0f;
     }
 }
